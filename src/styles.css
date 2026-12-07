@@ -503,7 +503,9 @@ a {
   white-space: nowrap;
 }
 
-.record-main > span {
+.record-main > span,
+.record-main > time {
+  overflow-wrap: anywhere;
   color: #94a097;
   font-size: 9px;
 }
@@ -512,6 +514,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  white-space: nowrap;
   font-size: 10px;
   font-weight: 600;
   text-align: right;

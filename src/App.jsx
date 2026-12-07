@@ -287,6 +287,7 @@ function App() {
     });
     return days;
   }, [records]);
+  const hasWeeklyRecords = weeklyData.some((day) => day.intake > 0 || day.burned > 0);
 
   function openAdd() {
     setMode("add");
@@ -366,7 +367,7 @@ function App() {
           <div>
             <span className="eyebrow">YOUR PERSONAL HEALTH DASHBOARD</span>
             <h1>Health And Fitness Tracker</h1>
-            <p className="welcome-copy">A clearer picture of your everyday wellbeing.</p>
+            <p className="welcome-copy">Update Today's Data</p>
           </div>
           <button className="button button-primary add-button" type="button" onClick={openAdd}>
             + Add data
@@ -427,11 +428,11 @@ function App() {
                     </div>
                     <div className="record-main">
                       <strong>{record.description || "Daily health check-in"}</strong>
-                      <span>{formatDate(record.date, { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</span>
+                      <time dateTime={record.date}>{record.date}</time>
                     </div>
                     <div className="record-calories">
-                      <span className="cal-in">↑ {Number(record.intake).toLocaleString()}</span>
-                      <span className="cal-out">↓ {Number(record.burned).toLocaleString()}</span>
+                      <span className="cal-in">Calories Intake = {Number(record.intake)}</span>
+                      <span className="cal-out">Calories Burned = {Number(record.burned)}</span>
                     </div>
                     <div className="record-actions">
                       <button
@@ -493,7 +494,7 @@ function App() {
           </article>
         </section>
 
-        {records.length > 0 && (
+        {hasWeeklyRecords && (
           <section className="panel weekly-panel">
             <div className="panel-heading">
               <div><span className="eyebrow">YOUR LAST 7 DAYS</span><h2>Weekly Health Trends</h2></div>
