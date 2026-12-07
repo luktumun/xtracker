@@ -151,7 +151,7 @@ function HealthModal({ mode, record, onClose, onSave }) {
           <div>
             <span className="eyebrow">{mode === "edit" ? "UPDATE YOUR ENTRY" : "A LITTLE EVERY DAY"}</span>
             <h2 id="modal-title">
-              {mode === "edit" ? "Let's see what you want to change!" : "Add Data"}
+              {mode === "edit" ? "Let's see what you want to change!" : "Update Today's Data"}
             </h2>
           </div>
           <button className="icon-button close-button" type="button" onClick={onClose} aria-label="Close form">
@@ -369,7 +369,7 @@ function App() {
             <p className="welcome-copy">A clearer picture of your everyday wellbeing.</p>
           </div>
           <button className="button button-primary add-button" type="button" onClick={openAdd}>
-            <Icon name="plus" size={18} />Add data
+            + Add data
           </button>
         </section>
 
