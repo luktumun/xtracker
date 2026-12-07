@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -55,6 +55,8 @@ function Icon({ name, size = 20 }) {
 }
 
 function HealthModal({ mode, record, onClose, onSave }) {
+  const firstFieldRef = useRef(null);
+  const dialogRef = useRef(null);
   const [values, setValues] = useState({
     date: record?.date ?? localDateString(new Date()),
     intake: record?.intake ?? "",
@@ -62,6 +64,45 @@ function HealthModal({ mode, record, onClose, onSave }) {
     description: record?.description ?? "",
   });
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const previousActiveElement = document.activeElement;
+    firstFieldRef.current?.focus();
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusableElements = dialogRef.current?.querySelectorAll(
+        'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusableElements?.length) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusableElements[0];
+      const last = focusableElements[focusableElements.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      if (previousActiveElement instanceof HTMLElement && previousActiveElement.isConnected) {
+        previousActiveElement.focus();
+      }
+    };
+  }, [onClose]);
 
   function update(event) {
     setValues((current) => ({
@@ -100,6 +141,7 @@ function HealthModal({ mode, record, onClose, onSave }) {
       }}
     >
       <section
+        ref={dialogRef}
         className="modal"
         role="dialog"
         aria-modal="true"
@@ -119,7 +161,7 @@ function HealthModal({ mode, record, onClose, onSave }) {
         <form onSubmit={submit}>
           <label className="field">
             Date
-            <input name="date" type="date" value={values.date} onChange={update} required />
+            <input ref={firstFieldRef} name="date" type="date" value={values.date} onChange={update} required />
           </label>
           <div className="form-grid">
             <label className="field">
@@ -299,8 +341,10 @@ function App() {
           <span>wellnest<span className="brand-dot">.</span></span>
         </a>
         <div className="sidebar-label">YOUR SPACE</div>
-        <a className="nav-link active" href="#overview">Overview</a>
-        <a className="nav-link" href="#recent">Daily log</a>
+        <nav aria-label="Main navigation">
+          <a className="nav-link active" href="#overview">Overview</a>
+          <a className="nav-link" href="#recent">Daily log</a>
+        </nav>
         <div className="sidebar-note">
           <span className="note-spark">✳</span>
           <p>Small steps add up.</p>
@@ -325,7 +369,7 @@ function App() {
             <p className="welcome-copy">A clearer picture of your everyday wellbeing.</p>
           </div>
           <button className="button button-primary add-button" type="button" onClick={openAdd}>
-            <Icon name="plus" size={18} />+ Add data
+            <Icon name="plus" size={18} />Add data
           </button>
         </section>
 
